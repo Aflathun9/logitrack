@@ -1,6 +1,7 @@
 {
   "version": 2,
   "name": "logitrack",
+  "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false
 }
