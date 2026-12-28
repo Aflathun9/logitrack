@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGITRACK — Monitoring & Pelacakan Pengiriman Barang Berbasis GPS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-50 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 card-glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-md shadow-blue-600/30">LT</div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">LOGITRACK</span>
+          <span class="hidden sm:inline-block ml-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">logitrack.vercel.app</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 bg-slate-100/80 dark:bg-slate-900 p-1 rounded-full">
+        <button data-tab="track" onclick="switchTab('track')" class="nav-btn bg-blue-600 text-white shadow-md px-4 py-1.5 rounded-full text-sm font-medium transition">Lacak Resi</button>
+        <button data-tab="admin" onclick="switchTab('admin')" class="nav-btn text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 px-4 py-1.5 rounded-full text-sm font-medium transition">Admin Armada</button>
+        <button data-tab="courier" onclick="switchTab('courier')" class="nav-btn text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 px-4 py-1.5 rounded-full text-sm font-medium transition">Mode Kurir</button>
+        <button data-tab="pricing" onclick="switchTab('pricing')" class="nav-btn text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 px-4 py-1.5 rounded-full text-sm font-medium transition">Paket SaaS</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" title="Mode Siang / Malam" class="w-10 h-10 rounded-full border border-slate-200 dark:border-slate-800 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="md:hidden flex items-center justify-around px-2 py-2 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950">
+      <button data-tab="track" onclick="switchTab('track')" class="nav-btn bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium">Lacak</button>
+      <button data-tab="admin" onclick="switchTab('admin')" class="nav-btn text-slate-600 dark:text-slate-300 px-3 py-1 rounded-full text-xs font-medium">Admin</button>
+      <button data-tab="courier" onclick="switchTab('courier')" class="nav-btn text-slate-600 dark:text-slate-300 px-3 py-1 rounded-full text-xs font-medium">Kurir</button>
+      <button data-tab="pricing" onclick="switchTab('pricing')" class="nav-btn text-slate-600 dark:text-slate-300 px-3 py-1 rounded-full text-xs font-medium">Paket</button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- TAB 1: PUBLIC TRACKING -->
+    <section id="tab-track" class="tab-panel space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Lacak Pengiriman <span class="text-blue-600">Real-Time</span> Berbasis GPS</h1>
+        <p class="text-slate-500 dark:text-slate-400 text-sm sm:text-base">Transparansi logistik penuh untuk jasa kurir lokal & UMKM. Masukkan nomor resi tanpa perlu mengunduh aplikasi.</p>
+        <form onsubmit="searchResi(event)" class="flex items-center gap-2 max-w-lg mx-auto pt-2">
+          <input id="resi-input" type="text" value="LT-2026-001" placeholder="Masukkan resi (cth: LT-2026-001)" class="flex-1 px-5 py-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+          <button type="submit" class="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-lg shadow-blue-600/25 transition">Lacak</button>
+        </form>
+        <p class="text-xs text-slate-400">Contoh resi: <button type="button" onclick="viewShipment('LT-2026-001')" class="underline hover:text-blue-500">LT-2026-001</button> • <button type="button" onclick="viewShipment('LT-2026-002')" class="underline hover:text-blue-500">LT-2026-002</button> • <button type="button" onclick="viewShipment('LT-2026-003')" class="underline hover:text-blue-500">LT-2026-003</button></p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Map Simulation -->
+        <div class="lg:col-span-2 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm flex flex-col">
+          <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h2 class="font-semibold text-sm">Peta Pelacakan Langsung — Area Purwokerto / Banyumas</h2>
+              <p class="text-xs text-slate-400">Koordinat GPS: <span id="track-coords">-7.4198, 109.2615</span></p>
+            </div>
+            <span class="flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live GPS
+            </span>
+          </div>
+          <div class="relative h-80 sm:h-96 bg-gradient-to-br from-blue-50 via-slate-100 to-blue-100 dark:from-slate-900 dark:via-slate-800 dark:to-blue-950/40 overflow-hidden">
+            <!-- Simulated grid roads -->
+            <div class="absolute inset-0 opacity-30 dark:opacity-20" style="background-image: linear-gradient(to right, #3b82f6 1px, transparent 1px), linear-gradient(to bottom, #3b82f6 1px, transparent 1px); background-size: 48px 48px;"></div>
+            <!-- Route line -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none">
+              <path d="M 100 280 Q 250 180 420 200 T 680 110" fill="none" stroke="#2563eb" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/>
+            </svg>
+            <!-- Destination pin -->
+            <div class="absolute right-[15%] top-[24%] -translate-x-1/2 -translate-y-1/2 text-center">
+              <div class="px-2.5 py-1 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-semibold shadow mb-1">Tujuan</div>
+              <div class="w-4 h-4 mx-auto rounded-full bg-emerald-500 border-2 border-white shadow"></div>
+            </div>
+            <!-- Moving Courier Marker -->
+            <div id="gps-marker" class="absolute transition-all duration-1000 ease-linear -translate-x-1/2 -translate-y-1/2" style="left: 45%; top: 55%;">
+              <div class="px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-semibold shadow-lg whitespace-nowrap mb-1">Kurir Aktif • Live</div>
+              <div class="w-5 h-5 mx-auto rounded-full bg-blue-600 border-4 border-white dark:border-slate-900 shadow-md animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shipment Details -->
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6 space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs text-slate-400">Nomor Resi</p>
+              <h3 id="track-resi" class="text-xl font-bold">LT-2026-001</h3>
+            </div>
+            <span id="track-status" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">In Transit</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs text-slate-500">
+              <span>Progres Pengiriman</span>
+              <span>ETA: <strong id="track-eta" class="text-slate-900 dark:text-white">14 Menit</strong></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div id="track-progress" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 68%;"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-sm pt-1">
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <p class="text-xs text-slate-400">Penerima</p>
+              <p id="track-penerima" class="font-semibold mt-0.5">Haidar Aflathun</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+              <p class="text-xs text-slate-400">Kurir</p>
+              <p id="track-kurir" class="font-semibold mt-0.5">Budi Santoso</p>
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Alamat:</span> <span id="track-alamat">Jl. KH. Ahmad Dahlan No. 12, Purwokerto</span>
+          </div>
+
+          <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
+            <h4 class="font-semibold text-sm">Riwayat Perjalanan</h4>
+            <div id="track-timeline" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ADMIN DASHBOARD -->
+    <section id="tab-admin" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold">Dasbor Monitoring Armada</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Kelola pengiriman, pantau kurir aktif, dan terbitkan nomor resi otomatis.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <p class="text-xs text-slate-400">Total Resi</p>
+          <p id="stat-total" class="text-3xl font-bold mt-1">3</p>
+        </div>
+        <div class="p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <p class="text-xs text-slate-400">Sedang Diantar (In Transit)</p>
+          <p id="stat-transit" class="text-3xl font-bold text-blue-600 mt-1">1</p>
+        </div>
+        <div class="p-5 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <p class="text-xs text-slate-400">Selesai (Delivered)</p>
+          <p id="stat-delivered" class="text-3xl font-bold text-emerald-600 mt-1">1</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 font-semibold text-sm">Daftar Pengiriman Aktif</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs uppercase text-slate-400 bg-slate-50 dark:bg-slate-800/50">
+                <tr>
+                  <th class="py-3 px-4">Resi</th>
+                  <th class="py-3 px-4">Penerima</th>
+                  <th class="py-3 px-4">Kurir</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <form onsubmit="addNewShipment(event)" class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+          <h3 class="font-semibold">Buat Resi Pengiriman Baru</h3>
+          <input id="new-pengirim" required type="text" placeholder="Nama Pengirim" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="new-penerima" required type="text" placeholder="Nama Penerima" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="new-alamat" required type="text" placeholder="Alamat Tujuan" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="new-kurir" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <option>Budi Santoso</option>
+            <option>Andi Pratama</option>
+            <option>Rizki Kurniawan</option>
+          </select>
+          <button type="submit" class="w-full py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition shadow-md shadow-blue-600/20">Terbitkan Resi</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: COURIER MODE & PoD -->
+    <section id="tab-courier" class="tab-panel hidden max-w-2xl mx-auto space-y-6">
+      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold">Mode Kurir GPS</h2>
+            <p id="courier-gps-status" class="text-xs text-slate-500 mt-0.5">GPS Nonaktif</p>
+          </div>
+          <button id="gps-toggle-btn" onclick="toggleCourierGPS()" class="px-5 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold shadow-md transition">Aktifkan Siaran GPS</button>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+        <h3 class="font-semibold">Bukti Pengiriman Digital (Proof of Delivery)</h3>
+        <p class="text-xs text-slate-500">Minta tanda tangan penerima di bawah ini untuk menyelesaikan pengiriman.</p>
+        <div class="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 overflow-hidden">
+          <canvas id="sig-canvas" width="560" height="200" class="w-full h-48"></canvas>
+        </div>
+        <div class="flex items-center justify-end gap-3">
+          <button type="button" onclick="clearSignature()" class="px-5 py-2.5 rounded-full border border-slate-300 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Hapus</button>
+          <button type="button" onclick="submitPoD()" class="px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Simpan PoD & Selesaikan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRICING -->
+    <section id="tab-pricing" class="tab-panel hidden space-y-8">
+      <div class="text-center max-w-xl mx-auto space-y-2">
+        <h2 class="text-3xl font-bold">Paket Langganan Tahunan (SaaS)</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Tanpa biaya beli alat GPS tracker tambahan. Coba gratis 14 hari untuk setiap mitra baru.</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 space-y-5">
+          <div>
+            <h3 class="text-xl font-bold">Paket Basic</h3>
+            <p class="text-3xl font-extrabold mt-2">Rp950.000 <span class="text-sm font-normal text-slate-400">/ tahun</span></p>
+            <p class="text-xs text-slate-400 mt-1">Setara ±Rp79.200 / bulan</p>
+          </div>
+          <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>✓ Hingga 5 akun kurir aktif</li>
+            <li>✓ Pelacakan GPS real-time</li>
+            <li>✓ Halaman lacak resi publik</li>
+            <li>✓ Bukti pengiriman digital (PoD)</li>
+          </ul>
+          <button onclick="alert('Tim LOGITRACK akan menghubungi Anda untuk aktivasi Free Trial 14 hari Paket Basic.')" class="w-full py-3 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm hover:opacity-90 transition">Mulai Uji Coba Gratis</button>
+        </div>
+
+        <div class="rounded-3xl border-2 border-blue-600 bg-white dark:bg-slate-900 p-8 space-y-5 shadow-xl shadow-blue-600/10">
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="text-xl font-bold">Paket Pro</h3>
+              <p class="text-3xl font-extrabold text-blue-600 mt-2">Rp1.500.000 <span class="text-sm font-normal text-slate-400">/ tahun</span></p>
+              <p class="text-xs text-slate-400 mt-1">Setara Rp125.000 / bulan</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">Populer</span>
+          </div>
+          <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>✓ Semua fitur Paket Basic</li>
+            <li>✓ Hingga 15 akun kurir aktif</li>
+            <li>✓ Notifikasi tautan lacak via WhatsApp</li>
+            <li>✓ Analitik performa kurir & kustomisasi logo</li>
+          </ul>
+          <button onclick="alert('Tim LOGITRACK akan menghubungi Anda untuk aktivasi Free Trial 14 hari Paket Pro.')" class="w-full py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-lg shadow-blue-600/25 transition">Pilih Paket Pro</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500">
+    © 2026 LOGITRACK — PKM Kewirausahaan Universitas Muhammadiyah Purwokerto
+  </footer>
+
+  <script src="src/app.js"></script>
+</body>
+</html>

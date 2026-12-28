@@ -1,0 +1,19 @@
+{
+  "name": "logitrack-web",
+  "version": "1.0.0",
+  "description": "LOGITRACK - Sistem Monitoring dan Pelacakan Pengiriman Barang Berbasis GPS untuk Meningkatkan Transparansi Logistik (PKM-K UMP 2026)",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static site ready for Vercel'",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "logitrack",
+    "gps-tracking",
+    "logistics",
+    "pkm-k",
+    "ump"
+  ],
+  "author": "Tim PKM-K LOGITRACK - Universitas Muhammadiyah Purwokerto",
+  "license": "MIT"
+}
